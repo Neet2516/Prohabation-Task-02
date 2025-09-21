@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="header">
+        <button>Task +</button>
+        <div>4 Task | 2 In Progress | 2 Done</div>
+    </div>
+
+    <div class="container">
+        <div class="task-list">
+            <div class="task-card">
+                <div class="task-header">
+                    <h3>Blockchain</h3>
+                    <div>
+                        <span class="status done">Done</span>
+                        <span class="priority high">High</span>
+                    </div>
+                </div>
+                <input type="date" value="1997-06-15">
+            </div>
+
+            <div class="task-card">
+                <div class="task-header">
+                    <h3>La lapel</h3>
+                    <div>
+                        <span class="status progress">In Progress</span>
+                        <span class="priority low">Low</span>
+                    </div>
+                </div>
+                <input type="date" value="1997-06-15">
+            </div>
+
+            <div class="task-card">
+                <div class="task-header">
+                    <h3>La lapel</h3>
+                    <div>
+                        <span class="status not-started">Not Started</span>
+                        <span class="priority medium">Medium</span>
+                    </div>
+                </div>
+                <input type="date" value="1997-06-15">
+                <button class="btn">Move to Do Now</button>
+            </div>
+        </div>
+
+        <div class="do-now">
+            <h3>Do Now (4/5)</h3>
+            <div class="task-card">
+                <div class="task-header">
+                    <h4>Blockchain</h4>
+                    <div>
+                        <span class="status not-started">Not Started</span>
+                        <span class="priority high">High</span>
+                    </div>
+                </div>
+                <input type="date" value="1997-06-15">
+                <button class="btn">Set Timer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
