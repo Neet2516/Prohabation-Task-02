@@ -11,54 +11,97 @@
 <body>
 
     <div class="header">
-        <button>Task +</button>
-        <div>4 Task | 2 In Progress | 2 Done</div>
+        <button id ="addTaskBtn">Task +</button>
+        <div><span id="Ntask">0</span> Task | <span id ="Inprogtask"> 0 </span>In Progress | <span id = "donetask"> </span> Done</div>
     </div>
 
     <div class="container">
-        <div class="task-list">
-            <div class="task-card">
+        <div class="task-list" id ="taskList">
+
+
+            <div class="task-card" draggable="true">
                 <div class="task-header">
                     <h3>Blockchain</h3>
                     <div>
-                        <span class="status done">Done</span>
+                        <select class ="select-status">
+                            <option value="done">
+                                <span class="status done">Done</span>
+                            </option>
+                            <option value="progress">
+                                <span class="status progress">In Progress</span>
+                            </option>
+                            <option value="not-started">
+                                <span class="status not-started">Not Started</span>
+                            </option>
+                        </select>
                         <span class="priority high">High</span>
                     </div>
                 </div>
                 <input type="date" value="1997-06-15">
             </div>
 
-            <div class="task-card">
+            <div class="task-card"draggable="true">
                 <div class="task-header">
                     <h3>La lapel</h3>
                     <div>
-                        <span class="status progress">In Progress</span>
+                        <select class ="select-status">
+                            <option   value="done">
+                                <span class="status done">Done</span>
+                            </option>
+                            <option  value="progress">
+                                <span class="status progress">In Progress</span>
+                            </option>
+                            <option  class="status not-started" value="not-started">
+                                <span class="status not-started">Not Started</span>
+                            </option>
+                        </select>
                         <span class="priority low">Low</span>
                     </div>
                 </div>
                 <input type="date" value="1997-06-15">
             </div>
 
-            <div class="task-card">
+            <div class="task-card" draggable="true">
                 <div class="task-header">
                     <h3>La lapel</h3>
                     <div>
-                        <span class="status not-started">Not Started</span>
+                        <select class ="select-status">
+                            <option value="done">
+                                <span class="status done">Done</span>
+                            </option>
+                            <option value="progress">
+                                <span class="status progress">In Progress</span>
+                            </option>
+                            <option value="not-started">
+                                <span class="status not-started">Not Started</span>
+                            </option>
+                        </select>
                         <span class="priority medium">Medium</span>
                     </div>
                 </div>
                 <input type="date" value="1997-06-15">
                 <button class="btn">Move to Do Now</button>
             </div>
+
         </div>
 
-        <div class="do-now">
-            <h3>Do Now (4/5)</h3>
-            <div class="task-card">
+        <div class="do-now" id="doNow">
+            <h3>Do Now <span id ="doNowCount"> </span></h3>
+            <div class="task-card" draggable="true">
                 <div class="task-header">
                     <h4>Blockchain</h4>
                     <div>
-                        <span class="status not-started">Not Started</span>
+                        <select class ="select-status">
+                            <option value="done">
+                                <span class="status done">Done</span>
+                            </option>
+                            <option value="progress">
+                                <span class="status progress">In Progress</span>
+                            </option>
+                            <option value="not-started">
+                                <span class="status not-started">Not Started</span>
+                            </option>
+                        </select>
                         <span class="priority high">High</span>
                     </div>
                 </div>
