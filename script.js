@@ -1,65 +1,17 @@
-document.querySelectorAll(".btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-        alert("Task moved or timer set!");
-    });
-});
-
-
-function counttask() {
-    let countCards = document.querySelectorAll("#taskList .task-card").length;
-    console.log("Total task cards:", countCards);
-
-    let countElement = document.getElementById("Ntask"); // match case
-    countElement.innerHTML = countCards; // update with number
-}
-function inprog(){
-    counttask();
-    let selects = document.querySelectorAll(".select-status");
-    let doneCount = 0 ;
-    let progCount = 0 ;
-    
-    selects.forEach(select => {
-        if (select.value === "done") {
-            select.style.background = "red"; 
-            doneCount++;
-        }
-        if(select.value === "progress"){
-            
-            select.style.background = "green";
-            console.log("hey are u sure progress");
-            progCount++;
-        }
-        if(select.value === "not-started"){
-            select.style.background="grey";
-        }
-    });
-    let improgtaskno = document.getElementById("Inprogtask");
-
-    improgtaskno.innerHTML = progCount;
-
-    
-    let donetaskno = document.getElementById("donetask");
-    donetaskno.innerHTML = doneCount;
-}
-
-
 document.getElementById("addTaskBtn").addEventListener("click", function () {
-    // Ask user for Task Name
+  
     let taskName = prompt("Enter Task Name:");
-    if (!taskName) return; // if user cancels, do nothing
+    if (!taskName) return;
 
     // Ask user for Priority
     let priority = prompt("Enter Priority (High, Medium, Low):");
-    if (!priority) priority = "Low"; // default if nothing entered
+    if (!priority) priority = "Low"; 
 
-    // Normalize priority (capitalize first letter, lower the rest)
     priority = priority.charAt(0).toUpperCase() + priority.slice(1).toLowerCase();
 
-    // Create task card container
     let taskCard = document.createElement("div");
     taskCard.classList.add("task-card");
 
-    // Insert the inner HTML
     taskCard.innerHTML = `
             <div class="task-header" draggable="true">
                 <h3>${taskName}</h3>
@@ -70,92 +22,176 @@ document.getElementById("addTaskBtn").addEventListener("click", function () {
                         <option value="not-started">Not Started</option>
                     </select>
                     <span class="priority ${priority.toLowerCase()}">${priority}</span>
+                    
+                
                 </div>
             </div>
             <input type="date">
+            <button class="btn set-timer" >Set Timer</button>
+            <button class ="btn moveon">Move to do NOW -></button>
         `;
-    // Append to task list
     document.getElementById("taskList").appendChild(taskCard);
+    taskCard.querySelector(".set-timer").addEventListener("click", openTimerModal);
     counttask();
+    enableDragAndDrop(taskCard);
     inprog();
 });
-document.querySelectorAll(".select-status").forEach(e=>{
-    e.addEventListener("click",inprog)
-})
 
 
+function counttask() {
+    let countCards = document.querySelectorAll("#taskList .task-card").length;
+    console.log("Total task cards:", countCards);
 
-// Enable drag & drop
-let draggedTask = null;
+    let countElement = document.getElementById("Ntask"); 
+    countElement.innerHTML = countCards;
+}
+function inprog() {
+    counttask();
+    let selects = document.querySelectorAll(".select-status");
+    let doneCount = 0;
+    let progCount = 0;
 
-// Make all existing .task-card draggable
-function makeDraggable(task) {
-    task.setAttribute("draggable", "true");
+    selects.forEach(select => {
+        if (select.value === "done") {
+            select.style.background = "#33d145";
+            doneCount++;
+        }
+        if (select.value === "progress") {
 
-    task.addEventListener("dragstart", function () {
-        draggedTask = task;
-        setTimeout(() => (task.style.display = "none"), 0);
+            select.style.background = "#3348d1";
+            console.log("hey are u sure progress");
+            progCount++;
+        }
+        if (select.value === "not-started") {
+            select.style.background = "#979797";
+        }
     });
+    let improgtaskno = document.getElementById("Inprogtask");
 
-    task.addEventListener("dragend", function () {
-        draggedTask = null;
-        setTimeout(() => (task.style.display = "block"), 0);
-    });
+    improgtaskno.innerHTML = progCount;
+
+
+    let donetaskno = document.getElementById("donetask");
+    donetaskno.innerHTML = doneCount;
 }
 
-// Apply to all current tasks
-document.querySelectorAll(".task-card").forEach(makeDraggable);
+document.querySelectorAll(".select-status").forEach(e => {
+    e.addEventListener("click", inprog)
+})
 
-// Drop zones
-function enableDropZone(zone) {
-    zone.addEventListener("dragover", function (e) {
-        e.preventDefault();
-        zone.classList.add("drag-over");
+function moveTask(card, targetContainerId) {
+    document.getElementById(targetContainerId).appendChild(card);
+    counttask();
+    inprog();
+    updateDoNowCount();
+}
+
+// Sirf existing buttons ke liye
+document.querySelectorAll(".moveon").forEach(btn => {
+    btn.addEventListener("click", function() {
+        let card = btn.closest(".task-card");
+        if (card.parentElement.id === "doNow") {
+            moveTask(card, "taskList");
+            btn.innerText = "Move to do now";
+        } else {
+            moveTask(card, "doNow");
+            btn.innerText = "Move Back";
+        }
+    });
+});
+
+function updateDoNowCount() {
+    let doNowCount = document.querySelectorAll("#doNow .task-card").length;
+    document.getElementById("doNowCount").innerText = doNowCount;
+}
+
+const modal = document.getElementById("timerModal");
+const closeBtn = document.querySelector(".close");
+
+function openTimerModal() {
+    console.log("FOund");
+    modal.style.display = "flex";
+}
+let btnsettimers = document.querySelectorAll(".set-timer");
+btnsettimers.forEach(e => {
+    e.onclick = openTimerModal;
+});
+
+
+
+closeBtn.onclick = function () {
+    modal.style.display = "none";
+}
+let timerInterval;
+
+document.getElementById("startTimerBtn").addEventListener("click", () => {
+    let hrs = parseInt(document.getElementById("hrs").value) || 0;
+    let min = parseInt(document.getElementById("min").value) || 0;
+    let sec = parseInt(document.getElementById("sec").value) || 0;
+
+    let totalSeconds = hrs * 3600 + min * 60 + sec;
+
+    if (timerInterval) clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+        if (totalSeconds <= 0) {
+            clearInterval(timerInterval);
+            alert("Time's up!");
+            return;
+        }
+
+        totalSeconds--;
+
+        let displayHrs = Math.floor(totalSeconds / 3600);
+        let displayMin = Math.floor((totalSeconds % 3600) / 60);
+        let displaySec = totalSeconds % 60;
+
+        document.getElementById("countdownDisplay").innerText =
+            `${String(displayHrs).padStart(2, '0')} : ${String(displayMin).padStart(2, '0')} : ${String(displaySec).padStart(2, '0')}`;
+    }, 1000);
+});
+
+let draggedCard = null;
+
+function enableDragAndDrop(card) {
+    card.addEventListener("dragstart", function () {
+        draggedCard = card;
+        setTimeout(() => card.style.display = "none", 0); 
     });
 
-    zone.addEventListener("dragleave", function () {
-        zone.classList.remove("drag-over");
+    card.addEventListener("dragend", function () {
+        setTimeout(() => {
+            draggedCard.style.display = "block";
+            draggedCard = null;
+        }, 0);
+    });
+}
+function enableDrop(container) {
+    container.addEventListener("dragover", function (e) {
+        e.preventDefault(); 
     });
 
-    zone.addEventListener("drop", function () {
-        zone.classList.remove("drag-over");
-        if (draggedTask) {
-            zone.appendChild(draggedTask);
+    container.addEventListener("drop", function () {
+        if (draggedCard) {
+            container.appendChild(draggedCard);
+            counttask();
+            inprog();     
+            updateDoNowCount(); 
         }
     });
 }
 
-let doNow = document.getElementById("doNow");
+// Apply to existing cards
+document.querySelectorAll(".task-card").forEach(enableDragAndDrop);
 
-doNow.addEventListener("dragover", function (e) {
-    e.preventDefault(); // IMPORTANT: allows dropping
-    doNow.classList.add("drag-over"); // optional: highlight
-});
+// Apply to containers
+enableDrop(document.getElementById("taskList"));
+enableDrop(document.getElementById("doNow"));
 
-doNow.addEventListener("dragleave", function () {
-    doNow.classList.remove("drag-over"); // remove highlight
-});
-
-doNow.addEventListener("drop", function () {
-    doNow.classList.remove("drag-over");
-    if (draggedTask) {
-        doNow.appendChild(draggedTask); // move task into Do Now section
-    }
-});
-
-// Enable for both sections
-enableDropZone(document.getElementById("taskList"));
-enableDropZone(document.getElementById("doNow"));
- 
-function countDoNowTasks() {
-    const doNowDiv = document.getElementById("doNow");
-    const doNowTasks = doNowDiv.querySelectorAll(".task-card").length;
-    console.log("Tasks in Do Now:", doNowTasks);
-    const doNowCountElem = document.getElementById("doNowCount");
-    if (doNowCountElem) {
-        doNowCountElem.innerHTML = doNowTasks;
-    }
+// Update Do Now count
+function updateDoNowCount() {
+    let doNowCount = document.querySelectorAll("#doNow .task-card").length;
+    document.getElementById("doNowCount").innerText = doNowCount;
 }
 
-// Optionally, call this after drop or when needed
-doNow.addEventListener("drop", countDoNowTasks);
+

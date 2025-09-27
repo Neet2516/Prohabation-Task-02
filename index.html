@@ -18,109 +18,24 @@
 
     <div class="container">
         <div class="task-list" id="taskList">
-
-
-            <div class="task-card" draggable="true">
-                <div class="task-header">
-                    <h3>Blockchain</h3>
-                    <div>
-                        <select class="select-status">
-                            <option value="done">
-                                <span class="status done">Done</span>
-                            </option>
-                            <option value="progress">
-                                <span class="status progress">In Progress</span>
-                            </option>
-                            <option value="not-started">
-                                <span class="status not-started">Not Started</span>
-                            </option>
-                        </select>
-                        <span class="priority high">High</span>
-                    </div>
-                </div>
-                <input type="date" value="1997-06-15">
-            </div>
-
-            <div class="task-card" draggable="true">
-                <div class="task-header">
-                    <h3>La lapel</h3>
-                    <div>
-                        <select class="select-status">
-                            <option value="done">
-                                <span class="status done">Done</span>
-                            </option>
-                            <option value="progress">
-                                <span class="status progress">In Progress</span>
-                            </option>
-                            <option class="status not-started" value="not-started">
-                                <span class="status not-started">Not Started</span>
-                            </option>
-                        </select>
-                        <span class="priority low">Low</span>
-                    </div>
-                </div>
-                <input type="date" value="1997-06-15">
-            </div>
-
-            <div class="task-card" draggable="true">
-                <div class="task-header">
-                    <h3>La lapel</h3>
-                    <div>
-                        <select class="select-status">
-                            <option value="done">
-                                <span class="status done">Done</span>
-                            </option>
-                            <option value="progress">
-                                <span class="status progress">In Progress</span>
-                            </option>
-                            <option value="not-started">
-                                <span class="status not-started">Not Started</span>
-                            </option>
-                        </select>
-                        <span class="priority medium">Medium</span>
-                    </div>
-                </div>
-                <input type="date" value="1997-06-15">
-                <button class="btn">Move to Do Now</button>
-            </div>
-
+            
         </div>
 
         <div class="do-now" id="doNow">
             <h3>Do Now <span id="doNowCount"> </span></h3>
-            <div class="task-card" draggable="true">
-                <div class="task-header">
-                    <h4>Blockchain</h4>
-                    <div>
-                        <select class="select-status">
-                            <option value="done">
-                                <span class="status done">Done</span>
-                            </option>
-                            <option value="progress">
-                                <span class="status progress">In Progress</span>
-                            </option>
-                            <option value="not-started">
-                                <span class="status not-started">Not Started</span>
-                            </option>
-                        </select>
-                        <span class="priority high">High</span>
-                    </div>
-                </div>
-                <input type="date" value="1997-06-15">
-                <button class="btn">Set Timer</button>
-            </div>
+            
         </div>
-        
+
         <div id="timerModal" class="modal">
             <div class="modal-content">
                 <span class="close">&times;</span>
                 <h3>Set Timer</h3>
                 <div class="time-inputs">
-                    <input type="number" id="hrs" min="0" max="99" placeholder="00">
+                    <input type="number"  style="background: #d0f8ff;" id="hrs" min="0" max="99" placeholder="00">
                     <span>:</span>
-                    <input type="number" id="min" min="0" max="59" placeholder="00">
+                    <input type="number" style="background: #d0f8ff;" id="min" min="0" max="59" placeholder="00">
                     <span>:</span>
-                    <input type="number" id="sec" min="0" max="59" placeholder="00">
+                    <input type="number" style="background: #d0f8ff;" id="sec" min="0" max="59" placeholder="00">
                 </div>
                 <button id="startTimerBtn">Start Timer</button>
                 <div id="countdownDisplay"></div>
@@ -128,7 +43,8 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <!-- <script src="script.js"></script> -->
+     <script src="another.js"></script>
 </body>
 
 </html>
