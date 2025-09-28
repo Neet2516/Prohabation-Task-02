@@ -12,18 +12,39 @@
 
     <div class="header">
         <button id="addTaskBtn">Task +</button>
-        <div><span id="Ntask">0</span> Task | <span id="Inprogtask"> 0 </span>In Progress | <span id="donetask"> </span>
+
+        <div id="taskForm" class="task-form hidden">
+            <input type="text" placeholder="Task name" id="taskName">
+
+            <select id="status">
+                <option value="not-started">Not Started</option>
+                <option value="in-progress">In Progress</option>
+                <option value="done">Done</option>
+            </select>
+
+            <select id="priority">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+            </select>
+
+            <input type="date" id="dueDate">
+
+            <button id="createTask">Create</button>
+        </div>
+
+        <div><button class="btn">Start</button> <span id="Ntask">0</span> Task | <span id="Inprogtask"> 0 </span>In Progress | <span id="donetask"> </span>
             Done</div>
     </div>
 
     <div class="container">
         <div class="task-list" id="taskList">
-            
+
         </div>
 
         <div class="do-now" id="doNow">
-            <h3>Do Now <span id="doNowCount"> </span></h3>
-            
+            <h3>Do Now <span id="doNowCount"></span></h3>
+
         </div>
 
         <div id="timerModal" class="modal">
@@ -31,7 +52,7 @@
                 <span class="close">&times;</span>
                 <h3>Set Timer</h3>
                 <div class="time-inputs">
-                    <input type="number"  style="background: #d0f8ff;" id="hrs" min="0" max="99" placeholder="00">
+                    <input type="number" style="background: #d0f8ff;" id="hrs" min="0" max="99" placeholder="00">
                     <span>:</span>
                     <input type="number" style="background: #d0f8ff;" id="min" min="0" max="59" placeholder="00">
                     <span>:</span>
@@ -43,8 +64,7 @@
         </div>
     </div>
 
-    <!-- <script src="script.js"></script> -->
-     <script src="another.js"></script>
+    <script src="script.js"></script>
 </body>
 
 </html>

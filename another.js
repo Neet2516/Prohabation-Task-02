@@ -1,205 +1,190 @@
+let allTasks =  JSON.parse(localStorage.getItem("taskManagerTasks"));
 
-const STORAGE_KEY = "taskManagerTasks";
-
-window.onload = function () {
-    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    tasks.forEach(task => createTaskCard(task, false)); 
-    counttask();
-    inprog();
-    updateDoNowCount();
-};
-
-function saveTasks() {
-    let allTasks = [];
-
-    document.querySelectorAll(".task-card").forEach(card => {
-        allTasks.push({
-            taskName: card.querySelector("h3").innerText,
-            priority: card.querySelector(".priority").innerText,
-            status: card.querySelector(".select-status").value,
-            parent: card.parentElement.id, 
-            date: card.querySelector("input[type='date']").value
-        });
-    });
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(allTasks));
-}
-
-document.getElementById("addTaskBtn").addEventListener("click", function () {
-
-    let taskName = prompt("Enter Task Name:");
-    if (!taskName) return;
-
-    let priority = prompt("Enter Priority (High, Medium, Low):");
-    if (!priority) priority = "Low";
-
-    priority = priority.charAt(0).toUpperCase() + priority.slice(1).toLowerCase();
-
-    let taskData = {
-        taskName,
-        priority,
-        status: "not-started",
-        parent: "taskList",
-        date: ""
-    };
-
-    createTaskCard(taskData, true);
+let donow=[];
+allTasks.forEach(element => {
+    if(element.parent == "doNow"){
+        donow.push(element);
+    }
 });
-
-function createTaskCard(taskData, save = true) {
-    let taskCard = document.createElement("div");
-    taskCard.classList.add("task-card");
-
-    taskCard.innerHTML = `
-        <div class="task-header" draggable="true">
-            <h3>${taskData.taskName}</h3>
-            <div>
-                <select class="select-status">
-                    <option value="done" ${taskData.status === "done" ? "selected" : ""}>Done</option>
-                    <option value="progress" ${taskData.status === "progress" ? "selected" : ""}>In Progress</option>
-                    <option value="not-started" ${taskData.status === "not-started" ? "selected" : ""}>Not Started</option>
+console.log(donow);
+donow.forEach(element=>{
+    let container = document.querySelector(".container");
+    container.innerHTML+=`<div class="task-card">
+            <div class="task-header">
+                <h2 class="task-title">${element.taskName}</h2>
+                <select class="status-dropdown" id="statusDropdown">
+                    <option value="not-started">Not Started</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="completed">Completed</option>
                 </select>
-                <span class="priority ${taskData.priority.toLowerCase()}">${taskData.priority}</span>
+                <select class="priority-dropdown" id="priorityDropdown">
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
             </div>
-        </div>
-        <input type="date" value="${taskData.date}">
-        <button class="btn set-timer">Set Timer</button>
-        <button class="btn moveon">${taskData.parent === "doNow" ? "Move Back" : "Move to do NOW ->"}</button>
-    `;
 
-    document.getElementById(taskData.parent).appendChild(taskCard);
 
-    taskCard.querySelector(".set-timer").addEventListener("click", openTimerModal);
+            <div class="task-details">
+                <svg class="calendar-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM5 7h14v12H5V7z" />
+                </svg>
+                <span>Due Date</span>
+                <span>${element.date}</span>
+            </div>
 
-    taskCard.querySelector(".moveon").addEventListener("click", function () {
-        let card = taskCard;
-        if (card.parentElement.id === "doNow") {
-            moveTask(card, "taskList");
-            this.innerText = "Move to do NOW ->";
+            <div class="timer-section">
+                <div class="timer-display" id="timerDisplay">00:00:00</div>
+
+                <div class="timer-controls">
+                    <button class="control-btn start-btn" id="startBtn">Start</button>
+                    <button class="control-btn pause-btn" id="pauseBtn">Pause</button>
+                    <button class="control-btn reset-btn" id="resetBtn">Reset</button>
+                </div>
+            </div>
+
+            <div class="loading-bar">
+                <div class="loading-progress" id="loadingProgress"></div>
+            </div>
+
+            <button class="mark-done-btn" id="markDoneBtn">Mark Done</button>
+        </div>`
+
+})
+
+
+
+
+
+
+class TaskTimer {
+    constructor() {
+        this.totalSeconds = 0; 
+        this.isRunning = false;
+        this.intervalId = null;
+        this.isCompleted = false;
+
+        this.timerDisplay = document.getElementById('timerDisplay');
+        this.startBtn = document.getElementById('startBtn');
+        this.pauseBtn = document.getElementById('pauseBtn');
+        this.resetBtn = document.getElementById('resetBtn');
+        this.markDoneBtn = document.getElementById('markDoneBtn');
+        this.statusDropdown = document.getElementById('statusDropdown');
+        this.priorityDropdown = document.getElementById('priorityDropdown');
+        this.loadingProgress = document.getElementById('loadingProgress');
+
+        this.initEventListeners();
+        this.updateDisplay();
+        this.updateProgress();
+    }
+
+    initEventListeners() {
+        this.startBtn.addEventListener('click', () => this.start());
+        this.pauseBtn.addEventListener('click', () => this.pause());
+        this.resetBtn.addEventListener('click', () => this.reset());
+        this.markDoneBtn.addEventListener('click', () => this.toggleComplete());
+
+        this.statusDropdown.addEventListener('change', (e) => {
+            this.updateStatusStyle(e.target.value);
+        });
+
+        this.priorityDropdown.addEventListener('change', (e) => {
+            this.updatePriorityStyle(e.target.value);
+        });
+
+        // Back arrow functionality
+        document.querySelector('.back-arrow').addEventListener('click', () => {
+            alert('Navigating back to task list');
+        });
+    }
+
+    start() {
+        if (!this.isRunning && !this.isCompleted) {
+            this.isRunning = true;
+            this.startBtn.textContent = 'Running...';
+            this.statusDropdown.value = 'in-progress';
+            this.updateStatusStyle('in-progress');
+
+            this.intervalId = setInterval(() => {
+                this.totalSeconds++;
+                this.updateDisplay();
+                this.updateProgress();
+            }, 1000);
+        }
+    }
+
+    pause() {
+        if (this.isRunning) {
+            this.isRunning = false;
+            this.startBtn.textContent = 'Start';
+            clearInterval(this.intervalId);
+        }
+    }
+
+    reset() {
+        this.pause();
+        this.totalSeconds = 5090; // Reset to initial time
+        this.updateDisplay();
+        this.updateProgress();
+        this.startBtn.textContent = 'Start';
+    }
+
+    toggleComplete() {
+        this.isCompleted = !this.isCompleted;
+
+        if (this.isCompleted) {
+            this.pause();
+            this.markDoneBtn.textContent = 'Completed ✓';
+            this.markDoneBtn.classList.add('completed');
+            this.statusDropdown.value = 'completed';
+            this.updateStatusStyle('completed');
+            this.loadingProgress.style.width = '100%';
         } else {
-            moveTask(card, "doNow");
-            this.innerText = "Move Back";
+            this.markDoneBtn.textContent = 'Mark Done';
+            this.markDoneBtn.classList.remove('completed');
+            this.statusDropdown.value = 'in-progress';
+            this.updateStatusStyle('in-progress');
+            this.updateProgress();
         }
-        saveTasks();
-    });
+    }
 
-    taskCard.querySelector(".select-status").addEventListener("change", function () {
-        inprog();
-        saveTasks();
-    });
+    updateDisplay() {
+        const hours = Math.floor(this.totalSeconds / 3600);
+        const minutes = Math.floor((this.totalSeconds % 3600) / 60);
+        const seconds = this.totalSeconds % 60;
 
-    taskCard.querySelector("input[type='date']").addEventListener("change", saveTasks);
+        const timeString = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        this.timerDisplay.textContent = timeString;
+    }
 
-    enableDragAndDrop(taskCard);
-
-    counttask();
-    inprog();
-    updateDoNowCount();
-
-    if (save) saveTasks();
-}
-
-function moveTask(card, targetContainerId) {
-    document.getElementById(targetContainerId).appendChild(card);
-    counttask();
-    inprog();
-    updateDoNowCount();
-    saveTasks();
-}
-
-function counttask() {
-    let countCards = document.querySelectorAll("#taskList .task-card").length;
-    document.getElementById("Ntask").innerHTML = countCards;
-}
-
-function inprog() {
-    let selects = document.querySelectorAll(".select-status");
-    let doneCount = 0, progCount = 0;
-
-    selects.forEach(select => {
-        if (select.value === "done") {
-            select.style.background = "#33d145";
-            doneCount++;
-        } else if (select.value === "progress") {
-            select.style.background = "#3348d1";
-            progCount++;
-        } else {
-            select.style.background = "#979797";
+    updateProgress() {
+        if (!this.isCompleted) {
+            // Simulate progress based on time worked (assuming 2 hours = 100%)
+            const maxSeconds = 7200; // 2 hours
+            const progress = Math.min((this.totalSeconds / maxSeconds) * 100, 100);
+            this.loadingProgress.style.width = `${progress}%`;
         }
-    });
+    }
 
-    document.getElementById("Inprogtask").innerHTML = progCount;
-    document.getElementById("donetask").innerHTML = doneCount;
-}
-
-function updateDoNowCount() {
-    let doNowCount = document.querySelectorAll("#doNow .task-card").length;
-    document.getElementById("doNowCount").innerText = doNowCount;
-}
-
-let draggedCard = null;
-
-function enableDragAndDrop(card) {
-    card.addEventListener("dragstart", function () {
-        draggedCard = card;
-        setTimeout(() => card.style.display = "none", 0);
-    });
-
-    card.addEventListener("dragend", function () {
-        setTimeout(() => {
-            draggedCard.style.display = "block";
-            draggedCard = null;
-            saveTasks();
-        }, 0);
-    });
-}
-
-function enableDrop(container) {
-    container.addEventListener("dragover", e => e.preventDefault());
-    container.addEventListener("drop", function () {
-        if (draggedCard) {
-            container.appendChild(draggedCard);
-            counttask();
-            inprog();
-            updateDoNowCount();
-            saveTasks();
+    updateStatusStyle(status) {
+        this.statusDropdown.className = 'status-dropdown';
+        if (status === 'completed') {
+            this.statusDropdown.classList.add('completed');
         }
-    });
-}
+    }
 
-enableDrop(document.getElementById("taskList"));
-enableDrop(document.getElementById("doNow"));
-
-const modal = document.getElementById("timerModal");
-const closeBtn = document.querySelector(".close");
-
-function openTimerModal() {
-    modal.style.display = "flex";
-}
-
-closeBtn.onclick = () => modal.style.display = "none";
-
-let timerInterval;
-document.getElementById("startTimerBtn").addEventListener("click", () => {
-    let hrs = parseInt(document.getElementById("hrs").value) || 0;
-    let min = parseInt(document.getElementById("min").value) || 0;
-    let sec = parseInt(document.getElementById("sec").value) || 0;
-
-    let totalSeconds = hrs * 3600 + min * 60 + sec;
-    if (timerInterval) clearInterval(timerInterval);
-
-    timerInterval = setInterval(() => {
-        if (totalSeconds <= 0) {
-            clearInterval(timerInterval);
-            alert("Time's up!");
-            return;
+    updatePriorityStyle(priority) {
+        this.priorityDropdown.className = 'priority-dropdown';
+        if (priority === 'medium') {
+            this.priorityDropdown.classList.add('medium');
+        } else if (priority === 'low') {
+            this.priorityDropdown.classList.add('low');
         }
-        totalSeconds--;
-        let displayHrs = Math.floor(totalSeconds / 3600);
-        let displayMin = Math.floor((totalSeconds % 3600) / 60);
-        let displaySec = totalSeconds % 60;
+    }
+}
 
-        document.getElementById("countdownDisplay").innerText =
-            `${String(displayHrs).padStart(2, '0')} : ${String(displayMin).padStart(2, '0')} : ${String(displaySec).padStart(2, '0')}`;
-    }, 1000);
+// Initialize the timer when page loads
+document.addEventListener('DOMContentLoaded', () => {
+    new TaskTimer();
 });
