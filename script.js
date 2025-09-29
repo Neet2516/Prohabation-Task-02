@@ -6,17 +6,17 @@ window.onload = function () {
     inprog();
     updateDoNowCount();
 };
+let count = 0 ;
 
 function saveTasks() {
     let allTasks = [];
-
     document.querySelectorAll(".task-card").forEach(card => {
         allTasks.push({
             taskName: card.querySelector("h3").innerText,
             priority: card.querySelector(".priority").innerText,
             status: card.querySelector(".select-status").value,
             parent: card.parentElement.id,
-            date: card.querySelector("input[type='date']").value
+            date: card.querySelector("input[type='date']").value,
         });
     });
 
@@ -66,11 +66,12 @@ document.getElementById("createTask").addEventListener("click", function () {
 
 // Create Task Card (same as your existing but slightly cleaned)
 function createTaskCard(taskData, save = true) {
+    count+=1;
     let taskCard = document.createElement("div");
     taskCard.classList.add("task-card");
 
     taskCard.innerHTML = `
-        <div class="task-header" draggable="true">
+        <div class="task-header" id ="task${count}" draggable="true">
             <h3>${taskData.taskName}</h3>
             <div>
                 <select class="select-status">
@@ -83,8 +84,8 @@ function createTaskCard(taskData, save = true) {
             </div>
         </div>
         <input type="date" value="${taskData.date}">
-        <button class="btn set-timer">Set Timer</button>
-        <button class="btn moveon">${taskData.parent === "doNow" ? "Move Back" : "Move to do NOW ->"}</button>
+        <button class="btn set-timer" >Set Timer</button>
+        <button class="btn moveon">${taskData.parent === "doNow" ? "Move Back" : "Move to do NOW "}</button>
     `;
 
     document.getElementById(taskData.parent).appendChild(taskCard);
@@ -201,13 +202,18 @@ function openTimerModal() {
     modal.style.display = "flex";
 }
 
-closeBtn.onclick = () => modal.style.display = "none";
+
+closeBtn.onclick = () => {
+    modal.style.display = "none";
+}
 
 let timerInterval;
+
 document.getElementById("startTimerBtn").addEventListener("click", () => {
     let hrs = parseInt(document.getElementById("hrs").value) || 0;
     let min = parseInt(document.getElementById("min").value) || 0;
     let sec = parseInt(document.getElementById("sec").value) || 0;
+
 
     let totalSeconds = hrs * 3600 + min * 60 + sec;
     if (timerInterval) clearInterval(timerInterval);
